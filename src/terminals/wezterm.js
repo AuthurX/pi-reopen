@@ -89,7 +89,9 @@ export function discover(env = process.env, deps = {}) {
 		if (fileExists(candidate)) return candidate;
 	}
 	try {
-		const options = { env, encoding: "utf8", timeout: 5000 };
+		// Windows 子进程的 stderr 不得继承到 TUI：中文系统下 where.exe 会输出
+		// cp936 报错（如“信息: 用提供的模式无法找到文件。”），按 UTF-8 读即成乱码。
+		const options = { env, encoding: "utf8", timeout: 5000, stdio: ["ignore", "pipe", "ignore"] };
 		const where = (env.PATH ?? "").split(":").filter((p) => p.startsWith("/"))
 			.map((dir) => join(dir, "where.exe")).find(fileExists)
 			?? "/mnt/c/Windows/System32/where.exe";
